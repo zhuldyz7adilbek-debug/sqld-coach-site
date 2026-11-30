@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="SQLD Coach: 문제 풀이에 실제 SQL 실행과 AI 해설을 더한 SQLD 시험 준비 앱"><link rel="icon" href="assets/icon.svg"><title>SQLD Coach 소개</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: product landing page for a study app, presented to a professor
+   IDEA the app's own world: its blue tile icon, SQL console, exam answer sheet
+   PICTURE three real app screens on a full-bleed accent field, a live SQL result card between them
+   COLOUR white ground, ink #121633, app accent #3446D6, night band #0E1226, warning orange #F08A24
+   TYPE IBM Plex Sans KR (display) + Noto Sans KR (text), JetBrains Mono for SQL
+   LAYOUT laptop: title left, phones right on blue band; phone: title, phones row, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0e1f);--ink:light-dark(#121633,#eef0fb);--sub:light-dark(#4a5070,#aab0cf);--line:light-dark(#e3e6f2,#262b48);--soft:light-dark(#f2f4fc,#151a33);--acc:#3446D6;--acc2:light-dark(#2433b0,#8f9bff);--night:#0E1226;--warn:#F08A24;--ok:#1f9d63}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:700}
+h3{font-size:19px;font-weight:600}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(48px,6vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:17px;color:var(--sub);max-width:62ch;margin-top:14px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px "IBM Plex Sans KR",sans-serif;text-decoration:none}
+.logo svg{width:32px;height:32px}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap;font-size:15px}
+nav .links a{text-decoration:none;color:var(--sub)}
+nav .links a:hover{color:var(--ink)}
+.hero{background:var(--acc);color:#fff;padding-top:clamp(40px,5vw,72px);padding-bottom:0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:end}
+.hero h1{font-size:clamp(38px,5.2vw,64px);font-weight:700}
+.hero .lead{color:#dfe3ff}
+.hero .copy{padding-bottom:clamp(40px,5vw,80px)}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:14px;font-weight:700;text-decoration:none;border:2px solid #fff}
+.btn.solid{background:#fff;color:var(--acc)}
+.btn.ghost{color:#fff}
+.btn:hover{transform:translateY(-1px)}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px;font-size:14px;color:#dfe3ff}
+.facts b{display:block;font:700 26px "IBM Plex Sans KR",sans-serif;color:#fff}
+.phones{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:14px;height:clamp(420px,46vw,560px)}
+.phone{width:min(31%,220px);border-radius:30px;background:#0b0e1f;padding:8px;box-shadow:0 24px 40px rgba(8,12,40,.35);flex:none}
+.phone img{display:block;width:100%;border-radius:23px}
+.phones .p1{transform:translateY(40px)}
+.phones .p2{width:min(36%,250px);z-index:2}
+.phones .p3{transform:translateY(70px)}
+.sqlcard{position:absolute;left:2%;top:18px;z-index:3;background:#0b0e1f;color:#e8ebff;border-radius:14px;padding:12px 14px;font:500 12.5px/1.5 "JetBrains Mono",monospace;box-shadow:0 14px 28px rgba(0,0,0,.35);max-width:230px}
+.sqlcard .k{color:#8f9bff}
+.sqlcard .ok{display:inline-block;margin-top:8px;background:var(--ok);color:#fff;border-radius:6px;padding:1px 8px;font-family:"Noto Sans KR",sans-serif;font-weight:700}
+.problem .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stat{background:var(--soft);border-radius:18px;padding:20px}
+.stat b{display:block;font:700 clamp(30px,3.4vw,42px)/1.1 "IBM Plex Sans KR",sans-serif;color:var(--acc2);white-space:nowrap}
+.stat span{display:block;margin-top:6px;font-size:14.5px;color:var(--sub)}
+.bars{margin-top:26px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar i{display:block;height:16px;border-radius:8px;background:var(--acc)}
+.bar.down i{background:var(--warn)}
+.bar em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.weak{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.weak li{margin:6px 0}
+.src{font-size:13px;color:var(--sub);margin-top:14px}
+.loop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:36px;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.step{padding:24px;border-right:1px solid var(--line)}
+.step:last-child{border-right:0}
+.step .n{font:700 15px "JetBrains Mono",monospace;color:var(--acc2)}
+.step h3{margin:8px 0 8px}
+.step p{color:var(--sub);font-size:15px}
+.features{background:var(--soft)}
+.feat{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:40px;align-items:center;padding-block:34px;border-bottom:1px solid var(--line)}
+.feat:last-child{border-bottom:0}
+.feat.flip{grid-template-columns:minmax(0,1fr) minmax(0,260px)}
+.feat.flip .shot{order:2}
+.shot{border-radius:26px;background:#0b0e1f;padding:7px;box-shadow:0 16px 30px rgba(8,12,40,.18)}
+.shot img{display:block;width:100%;border-radius:20px}
+.feat h3{font-size:clamp(22px,2.4vw,28px);font-weight:700}
+.feat p{margin-top:12px;color:var(--sub);max-width:58ch}
+.feat ul{margin:14px 0 0;padding-left:20px}
+.feat li{margin:5px 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--acc2);margin-bottom:8px}
+.scroll{overflow-x:auto;margin-top:30px;border:1px solid var(--line);border-radius:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+thead th{background:var(--soft);font-weight:700}
+td.us{font-weight:500}
+td.us::before{content:"✓ ";color:var(--ok);font-weight:700}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:30px}
+.person{border:1px solid var(--line);border-radius:18px;padding:18px}
+.person .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 18px "IBM Plex Sans KR",sans-serif;color:#fff;background:var(--acc)}
+.person h3{margin-top:12px;font-size:17px}
+.person .who{font-size:13.5px;color:var(--sub)}
+.person p{font-size:14.5px;margin-top:8px}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
+.grp{background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:6px 6px 18px 18px;padding:22px}
+.grp .need{margin-top:10px;font-weight:700;font-size:16px}
+.grp .give{margin-top:8px;color:var(--sub);font-size:15px}
+@media(max-width:700px){.groups{grid-template-columns:minmax(0,1fr)}}
+.mkt{background:var(--night);color:#eef0fb}
+.mkt .lead{color:#aab0cf}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.phase{border-top:4px solid #8f9bff;background:#151a33;border-radius:4px 4px 18px 18px;padding:20px}
+.phase:nth-child(2){border-color:#F08A24}
+.phase:nth-child(3){border-color:#1f9d63}
+.phase small{color:#aab0cf;font-size:13px}
+.phase h3{margin:6px 0 10px}
+.phase ul{margin:0;padding-left:18px;font-size:15px;color:#d5d9f2}
+.phase li{margin:5px 0}
+.chan{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:14px}
+.ch{border:1px solid #262b48;border-radius:18px;padding:18px}
+.ch b{display:block;margin-bottom:6px}
+.ch p{font-size:14.5px;color:#c2c7e6}
+.note{margin-top:18px;font-size:13px;color:#aab0cf}
+.built .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;margin-top:24px}
+.num{border-left:3px solid var(--acc);padding-left:12px}
+.num b{display:block;font:700 30px/1.1 "IBM Plex Sans KR",sans-serif}
+.num span{font-size:14px;color:var(--sub)}
+.arch{background:var(--soft);border-radius:20px;padding:22px}
+.arch .row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.arch .row:last-child{border-bottom:0}
+.arch b{font-weight:700}
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.mem{border:1px solid var(--line);border-radius:18px;padding:18px}
+.mem b{display:block;font-size:17px}
+.mem span{font-size:14px;color:var(--sub)}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px;margin-top:30px}
+.gallery figure{margin:0}
+.gallery .shot{max-width:280px;margin:0 auto}
+.gallery figcaption{text-align:center;margin-top:14px;font-size:15px;color:var(--sub)}
+.gallery figcaption b{display:block;font-size:17px;color:var(--ink);margin-bottom:2px}
+.legal{background:var(--soft);padding:36px max(5vw,16px) calc(36px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--sub)}
+.legal .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px}
+.legal .logo{margin-bottom:12px}
+.legal dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}
+.legal dt{font-weight:700;color:var(--ink)}
+.legal dd{margin:0}
+.legal .docs{display:flex;flex-direction:column;gap:10px}
+.legal .docs a{color:var(--ink);font-weight:700;text-decoration:none}
+.legal .docs a:hover{text-decoration:underline}
+.legal .copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:900px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.legal .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-bottom:8px}.gallery figure{flex:0 0 70%;scroll-snap-align:center}nav .links{display:flex!important;overflow-x:auto;flex-wrap:nowrap;margin-left:0;width:100%;gap:16px;white-space:nowrap}}
+section,header{scroll-margin-top:72px}
+.cta{background:var(--acc);color:#fff;text-align:left}
+.cta .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.cta .lead{color:#dfe3ff}
+footer{padding:28px max(5vw,16px) calc(28px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--sub);border-top:1px solid var(--line)}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:900px){.hero .wrap,.problem .wrap,.built .wrap{grid-template-columns:minmax(0,1fr)}.hero .copy{padding-bottom:0}.phones{height:auto;padding-top:24px}.sqlcard{display:none}.road{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.loop{grid-template-columns:minmax(0,1fr)}.step{border-right:0;border-bottom:1px solid var(--line)}.feat,.feat.flip{grid-template-columns:minmax(0,1fr);gap:20px}.feat .shot,.feat.flip .shot{order:0;max-width:240px}.team{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:10px 8px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;border:0;padding:4px 10px}.stack td::before{content:attr(data-l);font-weight:700;color:var(--sub)}.stack td.us::before{content:attr(data-l)}.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.phones{gap:8px}.phone{padding:5px;border-radius:20px}.phone img{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}
+</style>
+</head><body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="230" fill="#3446D6"/><rect x="232" y="232" width="560" height="560" rx="150" fill="#fff"/><g fill="none" stroke="#3446D6" stroke-width="34" stroke-linecap="round"><ellipse cx="512" cy="378" rx="150" ry="52"/><path d="M362 378V646A150 52 0 0 0 662 646V378M362 512A150 52 0 0 0 662 512"/></g></svg>SQLD Coach</a>
+    <div class="links"><a href="#problem">문제</a><a href="#service">서비스</a><a href="#screens">앱 화면</a><a href="#diff">차별화</a><a href="#users">사용자</a><a href="#marketing">마케팅</a></div>
+  </div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div class="copy">
+      <h1>SQLD, 풀고 실행하고 이해한다</h1>
+      <p class="lead">SQLD Coach는 문제 풀이에 실제 SQL 실행과 AI 해설을 더한 시험 준비 앱이다. 정답만 외우는 대신, 쿼리를 Oracle과 PostgreSQL에서 직접 돌려 보고 왜 틀렸는지 설명을 듣는다.</p>
+      <div class="btns"><a class="btn solid" href="#screens">앱 화면 보기</a><a class="btn ghost" href="#marketing">출시·마케팅 계획</a></div>
+      <div class="facts"><div><b>iOS · Android</b>네이티브 앱 2종</div><div><b>13개</b>시험 주제 레슨</div><div><b>Oracle · PostgreSQL</b>실제 SQL 샌드박스</div></div>
+    </div>
+    <div class="phones" aria-label="앱 화면">
+      <div class="sqlcard" aria-hidden="true"><span class="k">SELECT</span> LEVEL, ENAME<br><span class="k">FROM</span> EMP<br><span class="k">START WITH</span> MGR <span class="k">IS NULL</span><br><span class="k">CONNECT BY PRIOR</span> EMPNO = MGR;<br><span class="ok">정답 · 14행</span></div>
+      <div class="phone p1"><img src="assets/img/hint.webp" alt="3단계 힌트 화면"></div>
+      <div class="phone p2"><img src="assets/img/ai-review.webp" alt="문제 풀이와 AI 오답 분석"></div>
+      <div class="phone p3"><img src="assets/img/sandbox.webp" alt="Oracle 샌드박스에서 CONNECT BY 실행"></div>
+    </div>
+  </div>
+</header>
+
+<section class="band problem" id="problem">
+  <div class="wrap">
+    <div>
+      <h2>응시자는 늘고, 시험은 어려워졌다</h2>
+      <p class="lead">SQLD 응시자는 4년 만에 2.7배가 됐지만 합격률은 41.7%로 떨어졌다. 그런데 기존 앱은 대부분 ‘문제 → 정답 → 고정된 해설’ 구조에 머물러 있다.</p>
+      <ul class="weak">
+        <li><b>SQL을 실행할 수 없다.</b> ‘실행 결과는?’ 문제를 머릿속으로 풀어야 한다.</li>
+        <li><b>해설이 고정돼 있다.</b> 이해되지 않아도 물어볼 곳이 없다.</li>
+        <li><b>이론이 따로 있다.</b> 교재나 영상을 따로 찾아야 한다.</li>
+        <li><b>한국어만 지원한다.</b> 외국인 유학생에게는 용어부터 벽이다.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="stats">
+        <div class="stat"><b>2.7배</b><span>SQLD 응시자 증가, 2021년 2.3만 명 → 2025년 6.3만 명</span></div>
+        <div class="stat"><b>41.7%</b><span>2025년 합격률</span></div>
+        <div class="stat"><b>1천+</b><span>가장 많이 받은 SQLD 앱의 다운로드 수(Google Play)</span></div>
+        <div class="stat"><b>33%</b><span>AI 도구의 정확성을 신뢰하는 개발자</span></div>
+      </div>
+      <div class="bars" aria-label="합격률 변화">
+        <div class="bar"><span>2024년</span><i style="width:57.3%"></i><em>57.3%</em></div>
+        <div class="bar down"><span>2025년</span><i style="width:41.7%"></i><em>41.7%</em></div>
+      </div>
+      <p class="src">출처: 뉴데일리·링커리어(응시·합격 현황), Google Play 검색(2026.11.23), Stack Overflow Developer Survey 2025. 팀 아이디어 분석 문서에서 인용.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="service">
+  <div class="wrap">
+    <h2>풀고, 실행하고, 이해하는 한 번의 흐름</h2>
+    <p class="lead">한 문제를 틀리면 그 자리에서 이유를 듣고, 쿼리를 직접 실행해 확인하고, 며칠 뒤 다시 풀게 된다.</p>
+    <div class="loop">
+      <div class="step"><span class="n">1 · 풀기</span><h3>실제 시험 유형</h3><p>테이블 + SQL, ERD, (가)/(나), 보기 판단까지. 50문항·90분 모의고사도 실제와 같은 배점이다.</p></div>
+      <div class="step"><span class="n">2 · 실행하기</span><h3>SQL 샌드박스</h3><p>설치 없이 Oracle과 PostgreSQL에서 쿼리를 실행하고, 정답 쿼리와 결과를 비교해 채점한다.</p></div>
+      <div class="step"><span class="n">3 · 이해하기</span><h3>AI 해설과 복습</h3><p>내 답이 왜 틀렸는지 AI가 설명하고, 틀린 문제는 1·3·7·14일 간격으로 다시 나온다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band features" id="screens" aria-label="앱 화면">
+  <div class="wrap">
+    <h2>앱 화면</h2>
+    <div class="gallery">
+      <figure><div class="shot"><img src="assets/img/ai-review.webp" alt="오답과 AI 분석 카드" loading="lazy"></div><figcaption><b>AI 오답 해설</b>내 답 기준으로 틀린 이유를 설명</figcaption></figure>
+      <figure><div class="shot"><img src="assets/img/hint.webp" alt="3단계 힌트" loading="lazy"></div><figcaption><b>3단계 힌트</b>단서 → 방향 → 거의 정답</figcaption></figure>
+      <figure><div class="shot"><img src="assets/img/sandbox.webp" alt="Oracle 샌드박스" loading="lazy"></div><figcaption><b>SQL 샌드박스</b>설치 없이 Oracle·PostgreSQL 실행</figcaption></figure>
+      <figure><div class="shot"><img src="assets/img/lesson.webp" alt="레슨의 시험 함정" loading="lazy"></div><figcaption><b>13개 주제 레슨</b>이론, 시험 함정, 미니 과제</figcaption></figure>
+      <figure><div class="shot"><img src="assets/img/erd.webp" alt="ERD 문제" loading="lazy"></div><figcaption><b>실제 시험 유형</b>ERD, 테이블 + SQL, (가)/(나)</figcaption></figure>
+      <figure><div class="shot"><img src="assets/img/exam.webp" alt="모의고사 결과" loading="lazy"></div><figcaption><b>모의고사</b>50문항·90분, 실제 합격 기준 판정</figcaption></figure>
+    </div>
+    <p class="src">화면 언어는 한국어·영어·러시아어 중 고를 수 있고, 문제는 실제 시험처럼 한국어다.</p>
+  </div>
+</section>
+
+<section class="band" id="diff">
+  <div class="wrap">
+    <h2>기존 SQLD 앱과의 차이</h2>
+    <p class="lead">다른 앱은 ‘문제 풀이 도구’이다. SQLD Coach는 문제 풀이에 더해 SQL을 실제로 실행하고 설명을 들을 수 있는 곳이다.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>항목</th><th>기존 앱</th><th>SQLD Coach</th></tr></thead>
+        <tbody>
+          <tr><td data-l="항목">SQL 확인</td><td data-l="기존 앱">머릿속으로 결과 추측</td><td class="us" data-l="SQLD Coach">Oracle·PostgreSQL 샌드박스에서 실행, 결과 비교 채점</td></tr>
+          <tr><td data-l="항목">해설</td><td data-l="기존 앱">고정된 한 가지 해설</td><td class="us" data-l="SQLD Coach">내 답 기준 AI 해설, ‘더 쉽게’, ‘예시 하나 더’</td></tr>
+          <tr><td data-l="항목">힌트</td><td data-l="기존 앱">정답을 바로 공개</td><td class="us" data-l="SQLD Coach">3단계 힌트, 사용 시 점수 절반 반영</td></tr>
+          <tr><td data-l="항목">이론</td><td data-l="기존 앱">교재·영상 따로</td><td class="us" data-l="SQLD Coach">13개 주제 레슨 + 미니 과제</td></tr>
+          <tr><td data-l="항목">복습</td><td data-l="기존 앱">오답 목록</td><td class="us" data-l="SQLD Coach">1·3·7·14일 간격 반복</td></tr>
+          <tr><td data-l="항목">언어</td><td data-l="기존 앱">한국어만</td><td class="us" data-l="SQLD Coach">화면·레슨 ko / ru / en, 문제는 시험처럼 한국어</td></tr>
+          <tr><td data-l="항목">학습 계획</td><td data-l="기존 앱">없음</td><td class="us" data-l="SQLD Coach">서버의 시험 일정, 목표와 하루 학습량</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="users" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>누구를 위한 앱인가</h2>
+    <p class="lead">SQLD는 개발자만 보는 시험이 아니다. 사람인 SQLD 공고 41건 중 9건은 물류·마케팅 같은 비IT 직무였고, 국내 외국인 유학생은 30만 명을 넘었다.</p>
+    <div class="groups">
+      <div class="grp"><h3>취업준비생</h3><p class="need">자투리 시간에 빨리 합격하고 싶다</p><p class="give">하루 목표와 약한 주제, 시험까지 남은 날을 한 화면에서 본다.</p></div>
+      <div class="grp"><h3>외국인 유학생</h3><p class="need">설명은 모국어로, 시험은 한국어로</p><p class="give">화면과 레슨은 ru·en, 문제는 실제 시험처럼 한국어로 푼다.</p></div>
+      <div class="grp"><h3>비IT 직장인</h3><p class="need">설치 없이 SQL을 처음부터 써 보고 싶다</p><p class="give">레슨에서 바로 샌드박스로 넘어가 Oracle 쿼리를 직접 실행한다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band mkt" id="marketing">
+  <div class="wrap">
+    <h2 style="color:#fff">출시와 마케팅 계획</h2>
+    <p class="lead">시험 일정에 맞춰 세 단계로 사용자를 모은다. 아래는 팀의 계획이며, 아직 결과가 아니다.</p>
+    <div class="road">
+      <div class="phase"><small>1단계 · 12월</small><h3 style="color:#fff">학내 베타</h3><ul><li>팀·수강생 대상 APK, TestFlight 배포</li><li>데모 계정으로 발표·피드백 수집</li><li>버그 수정, 문제 은행 검수</li></ul></div>
+      <div class="phase"><small>2단계 · 다음 시험 접수 시작 전</small><h3 style="color:#fff">스토어 공개 테스트</h3><ul><li>Google Play 내부 테스트, App Store</li><li>시험 D-60부터 ‘하루 20문제’ 챌린지</li><li>유학생 센터·학과 커뮤니티에 소개</li></ul></div>
+      <div class="phase"><small>3단계 · 이후</small><h3 style="color:#fff">정식 출시</h3><ul><li>베트남어 등 언어 추가 검토</li><li>합격자 동의를 받은 후기만 소개</li><li>대학·교육기관 제휴</li></ul></div>
+    </div>
+    <div class="chan">
+      <div class="ch"><b>대학 IT·데이터 학과</b><p>수업·스터디와 연결. 레슨 13개가 출제기준 전체를 덮는다는 점을 강조한다.</p></div>
+      <div class="ch"><b>외국인 유학생 커뮤니티</b><p>러시아어·영어 화면과 한국어 용어 병기. 유학생 지원센터와 학생회 채널.</p></div>
+      <div class="ch"><b>취업 준비 콘텐츠</b><p>‘SQLD를 요구하는 직무’ 카드뉴스, ‘AI가 쓴 SQL, 맞을까?’ 숏폼으로 샌드박스를 보여 준다.</p></div>
+      <div class="ch"><b>요금 모델(제안)</b><p>기본 기능 무료, AI는 하루 30회. AI 무제한·추가 모의고사는 유료 옵션으로 검토 중이다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band cta">
+  <div class="wrap">
+    <div><h2>베타 테스트에 참여하기</h2><p class="lead">Android APK와 iOS TestFlight로 베타 버전을 나누고 있다. 참여 문의: guzelsharafutdinova@icloud.com</p></div>
+    <div class="btns"><a class="btn solid" href="mailto:guzelsharafutdinova@icloud.com">메일 보내기</a></div>
+  </div>
+</section>
+
+<footer class="legal">
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#top"><img src="assets/icon.svg" alt="" width="28" height="28">SQLD Coach</a>
+      <dl>
+        <dt>운영</dt><dd>SQLD Coach 팀 (대학 PBL 프로젝트)</dd>
+        <dt>개인정보 보호책임자</dt><dd>Guzel Sharafutdinova</dd>
+        <dt>문의</dt><dd>guzelsharafutdinova@icloud.com</dd>
+        <dt>사업자등록번호</dt><dd>등록 예정</dd>
+      </dl>
+    </div>
+    <div class="docs">
+      <a href="privacy/">개인정보 처리방침 · Privacy · Конфиденциальность</a>
+      <a href="terms/">이용약관 · Terms · Условия</a>
+      <a href="ai-ethics/">AI 윤리 원칙 · AI Ethics · Этика ИИ</a>
+    </div>
+    <p class="copy">© 2026 SQLD Coach 팀. SQLD는 한국데이터산업진흥원(K-DATA)이 시행하는 자격이며, 이 서비스는 K-DATA와 관계가 없다.</p>
+  </div>
+</footer>
+</body></html>
